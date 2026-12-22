@@ -1,0 +1,49 @@
+name: Bug report
+description: tasdid sent a wrong request, mapped a response wrongly, or behaved unexpectedly
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste a secret key, a webhook secret or real customer data. Replace them with `***`. To report a security problem, use the private advisory form instead of this issue.
+  - type: dropdown
+    id: gateway
+    attributes:
+      label: Gateway
+      options:
+        - Moyasar
+        - Tap Payments
+        - Paymob
+        - Not gateway specific
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what did tasdid do instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Code
+      description: The smallest code that shows the problem, with keys removed.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error or output
+      description: The error message, or the gateway's answer if it is involved.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: tasdid version or commit
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version and operating system
+      placeholder: "for example Node 22.4, Windows 11"

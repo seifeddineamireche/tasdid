@@ -1,0 +1,36 @@
+name: New gateway
+description: Propose or claim support for another payment gateway
+labels: ["enhancement", "gateway"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Gateway name
+    validations:
+      required: true
+  - type: input
+    id: countries
+    attributes:
+      label: Countries and currencies
+      placeholder: "for example SA (SAR), KW (KWD)"
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Public API documentation URL
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How the API works
+      description: Which endpoint creates a payment link, which one reads a payment, which statuses exist, and how a webhook is signed (link the pages).
+    validations:
+      required: true
+  - type: checkboxes
+    id: claim
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to implement it (see CONTRIBUTING.md)

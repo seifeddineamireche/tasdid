@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  package:
+    name: Package check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Assert zero runtime dependencies
+        run: node -e "const d = Object.keys(require('./package.json').dependencies || {}); if (d.length) { console.error('Unexpected runtime dependencies:', d); process.exit(1); }"
+      - run: npm audit --audit-level=moderate
+      - run: npm run build
+      - name: Install the packed tarball and import it
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARBALL="$(npm pack --silent | tail -n 1)"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          mv "$TARBALL" "$TMP_DIR/"
+          cd "$TMP_DIR"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "./$TARBALL"
+          node --input-type=module -e "import { MoyasarGateway, TapGateway, PaymobGateway } from 'tasdid'; if (typeof MoyasarGateway !== 'function' || typeof TapGateway !== 'function' || typeof PaymobGateway !== 'function') process.exit(1); console.log('import ok');"
